@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primeros pasos en automatización con Playwright</title>
+<meta name="description" content="Curso interactivo en español para profesionales de QA que quieren leer, escribir y revisar pruebas automatizadas con Playwright.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E3087E'/%3E%3Cpath d='M9 16.5l5 5 9-11' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>try{var t=JSON.parse(localStorage.getItem('curso-playwright-v1')||'{}').tema;if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+<link rel="stylesheet" href="curso/estilos.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cabecera">
+  <button id="abrir-indice" class="icono" aria-expanded="false" aria-controls="indice" aria-label="Abrir el índice">☰</button>
+  <a class="marca" href="#/">Primeros pasos con Playwright</a>
+  <div class="avance">
+    <div class="avance-texto"><strong id="porcentaje">0 %</strong> <span id="donde">Inicio</span></div>
+    <div id="barra" class="barra" role="progressbar" aria-label="Avance del curso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+  </div>
+  <button id="tema" class="icono" aria-label="Cambiar entre modo claro y oscuro"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button>
+</header>
+<div class="cuerpo">
+  <nav id="indice" class="indice" aria-label="Índice del curso"></nav>
+  <div id="fondo" class="fondo" hidden></div>
+  <main id="contenido" tabindex="-1"><noscript>Este curso necesita JavaScript activado en el navegador.</noscript></main>
+</div>
+<footer class="pie">
+  <p><strong>Creado por Nathalia Real · QA Tech Leader</strong></p>
+  <p>Material educativo independiente. No está afiliado ni respaldado por el proyecto Playwright ni por ninguna otra marca. El corresponsal, sus datos y sus proveedores son inventados.</p>
+  <p>El curso incluye <a href="curso/terceros/LICENSE-babel-parser.txt">@babel/parser</a> (licencia MIT) para leer el código.</p>
+</footer>
+<div id="avisos" class="avisos" role="status" aria-live="polite"></div>
+<dialog id="dialogo"></dialog>
+<script src="practica/servidor/servicio.js"></script>
+<script src="practica/servidor/pantalla.js"></script>
+<script src="practica/comprobar/defectos-proyecto.js"></script>
+<script src="curso/terceros/babel-parser.js"></script>
+<script src="curso/motor/trabajador.js"></script>
+<script src="curso/motor/reloj.js"></script>
+<script src="curso/motor/localizadores.js"></script>
+<script src="curso/motor/navegador.js"></script>
+<script src="curso/motor/ejecutor.js"></script>
+<script src="curso/motor/calificador.js"></script>
+<script src="curso/resaltar.js"></script>
+<script src="curso/explicaciones.js"></script>
+<script src="curso/errores.js"></script>
+<script src="curso/contenido.js"></script>
+<script src="curso/progreso.js"></script>
+<script src="curso/editor.js"></script>
+<script src="curso/corredor.js"></script>
+<script src="curso/piezas.js"></script>
+<script src="curso/app.js"></script>
+</body>
+</html>

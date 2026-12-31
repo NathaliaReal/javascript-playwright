@@ -1,0 +1,18 @@
+{
+  "name": "practica-playwright",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Proyecto de práctica del curso Primeros pasos en automatización con Playwright. Todo es inventado.",
+  "type": "commonjs",
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "test": "playwright test",
+    "servidor": "node servidor/index.js",
+    "comprobar": "node comprobar/index.js",
+    "reiniciar": "node comprobar/reiniciar.js",
+    "proyecto": "node comprobar/proyecto.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

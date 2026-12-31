@@ -1,0 +1,7 @@
+[
+  { "n": 1, "titulo": "Tu primera prueba", "lecciones": [1, 2, 3, 4], "resumen": "Leer una prueba completa, preparar el computador, entender el proyecto y ejecutar." },
+  { "n": 2, "titulo": "Pruebas de API", "lecciones": [5, 6, 7, 8, 9], "resumen": "Lo que ya haces en Postman, ahora en código que se repite solo y sin quejarse." },
+  { "n": 3, "titulo": "Pruebas de pantalla", "lecciones": [10, 11, 12, 13], "resumen": "Encontrar elementos, actuar, esperar bien y entender por qué falló." },
+  { "n": 4, "titulo": "Pruebas que se mantienen", "lecciones": [14, 15, 16, 17], "resumen": "Que la suite siga sirviendo dentro de seis meses, y a otra persona." },
+  { "n": 5, "titulo": "Automatizar con criterio", "lecciones": [18, 19], "resumen": "Decidir qué vale la pena y revisar lo que otros, humanos o no, dicen que ya quedó." }
+]

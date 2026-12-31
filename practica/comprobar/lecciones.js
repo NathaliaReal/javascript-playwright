@@ -1,0 +1,58 @@
+// Qué revisa cada lección. La clave es el número de la lección.
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const { raiz, cli } = require('./correr.js');
+
+const pw = (...args) => execFileSync(process.execPath, [cli, ...args], { cwd: raiz, encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0', CI: '' } });
+const leer = (dir, archivo) => fs.readFileSync(path.join(dir, archivo), 'utf8');
+const sinComentarios = (t) => t.replace(/^\s*(\/\/|#).*$/gm, '');
+
+module.exports = {
+  1: { minimo: 2 },
+  2: {
+    sinArchivos: true,
+    revisar() {
+      const fallas = [];
+      const [mayor, menor] = process.versions.node.split('.').map(Number);
+      console.log(`  Node.js ${process.versions.node}`);
+      if (mayor < 20 || (mayor === 20 && menor < 12)) fallas.push('Node.js debe ser 20.12 o superior. Descarga la versión LTS de nodejs.org.');
+      if (!fs.existsSync(cli)) return [...fallas, 'Faltan los paquetes. Ejecuta: npm install'];
+      const version = pw('--version').trim();
+      console.log(`  Playwright: ${version}`);
+      if (!version.includes(require(path.join(raiz, 'package.json')).devDependencies['@playwright/test'])) fallas.push('La versión de Playwright no es la del proyecto. Ejecuta: npm ci');
+      const { chromium } = require('@playwright/test');
+      const navegador = chromium.executablePath();
+      console.log(`  Navegador: ${fs.existsSync(navegador) ? 'instalado' : 'no encontrado'}`);
+      if (!fs.existsSync(navegador)) fallas.push('Falta el navegador. Ejecuta: npx playwright install chromium');
+      return fallas;
+    },
+    pruebas: ['tests/listo.spec.js'],
+  },
+  3: {
+    revisar(dir) {
+      const ruta = path.join(dir, 'ejercicio.config.js');
+      let lista;
+      try { lista = pw('test', '-c', ruta, '--list'); } catch (e) { return ['Playwright no puede usar tu configuración:\n' + String(e.stdout || e.message).trim().slice(0, 600)]; }
+      const fallas = [];
+      if (!lista.includes('listo.spec.js')) fallas.push('testDir no apunta a la carpeta tests del proyecto.');
+      const ver = (CI) => JSON.parse(execFileSync(process.execPath, [path.join(__dirname, 'ver-config.js'), ruta], { cwd: raiz, encoding: 'utf8', env: { ...process.env, CI } }));
+      const local = ver(''); const auto = ver('true');
+      if (local.retries !== 0) fallas.push('En local, retries debe ser 0.');
+      if (auto.retries !== 1) fallas.push('Con la variable CI, retries debe ser 1.');
+      if (!/^http:\/\/localhost:3123\/?$/.test(local.use.baseURL || '')) fallas.push('Falta baseURL dentro de use, con http://localhost:3123');
+      if (local.use.trace !== 'retain-on-failure') fallas.push("Falta trace: 'retain-on-failure' dentro de use.");
+      return fallas;
+    },
+  },
+  4: {
+    minimo: 3,
+    revisarPruebas(pruebas) {
+      const humo = pruebas.filter((p) => p.etiquetas.includes('humo') || p.etiquetas.includes('@humo'));
+      if (humo.length !== 2) return [`Hay ${humo.length} pruebas con la etiqueta @humo y deben ser 2.`];
+      if (humo.some((p) => /detalle/.test(p.titulo))) return ['La prueba del detalle no es de humo: quítale la etiqueta.'];
+      return [];
+    },
+  },
+};
+Object.assign(module.exports, { ayudas: { leer, sinComentarios } });
