@@ -8,6 +8,9 @@ const pw = (...args) => execFileSync(process.execPath, [cli, ...args], { cwd: ra
 const leer = (dir, archivo) => fs.readFileSync(path.join(dir, archivo), 'utf8');
 const sinComentarios = (t) => t.replace(/^\s*(\/\/|#).*$/gm, '');
 
+// Rechaza el código que contenga ciertas expresiones.
+const prohibir = (lista) => (dir) => lista.filter(([patron]) => patron.test(sinComentarios(leer(dir, 'ejercicio.spec.js')))).map(([, mensaje]) => mensaje);
+
 module.exports = {
   1: { minimo: 2 },
   2: {
@@ -65,5 +68,9 @@ module.exports = {
   },
   8: { minimo: 2 },
   9: { minimo: 6 },
+  10: { revisarCodigo: prohibir([[/https?:\/\//, 'Usa la ruta corta, sin http://localhost.']]) },
+  11: { minimo: 2, revisarCodigo: prohibir([[/\.(first|last|nth)\(/, 'Quita las posiciones (first, last, nth): identifica cada elemento por su texto.']]) },
+  12: { minimo: 2, revisarCodigo: prohibir([[/waitForTimeout/, 'Quita las pausas fijas (waitForTimeout).']]) },
+  13: { minimo: 2, revisarCodigo: prohibir([[/waitForTimeout/, 'Quita las pausas fijas (waitForTimeout).'], [/\.catch\(/, 'Un .catch esconde el fallo.']]) },
 };
 Object.assign(module.exports, { ayudas: { leer, sinComentarios } });

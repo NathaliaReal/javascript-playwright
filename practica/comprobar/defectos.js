@@ -52,11 +52,43 @@ const lecciones = {
     { que: 'la segunda franja termine un peso antes', reglas: { comision: (v) => (v <= 200000 ? 1500 : v < 1000000 ? 3000 : 4500) } },
     { que: 'la segunda franja termine un peso después', reglas: { comision: (v) => (v <= 200000 ? 1500 : v <= 1000001 ? 3000 : 4500) } },
   ],
+  10: [
+    { que: 'el pago falle', respuesta: status('POST /api/pagos', 500) },
+    { que: 'el proveedor no responda', respuesta: (r, p) => (p.ruta === 'POST /api/pagos' ? { ...r, status: 504, cuerpo: { mensaje: 'El proveedor no respondió.' } } : r) },
+  ],
+  11: [
+    { que: 'el acueducto aparezca como Pagado', pantalla: [["fila('Acueducto Río Claro', '$ 85.000', 'Pendiente')", "fila('Acueducto Río Claro', '$ 85.000', 'Pagado')"]] },
+    { que: 'cerrar turno no haga nada', pantalla: [["=== 'Cerrar turno'", "=== 'Otro'"]] },
+    { que: 'el reverso marque otra fila', respuesta: cuerpo('GET /api/transacciones', (c) => { if (c.some((x) => x.estado === 'REVERSADA')) c.forEach((x) => { x.estado = x.valor === 9000 ? 'REVERSADA' : 'APROBADA'; }); }) },
+    { que: 'el reverso marque todas las filas', respuesta: cuerpo('GET /api/transacciones', (c) => { if (c.some((x) => x.estado === 'REVERSADA')) c.forEach((x) => { x.estado = 'REVERSADA'; }); }) },
+  ],
+  12: [
+    { que: 'el botón Recargar empiece habilitado', pantalla: [['id="ir" disabled>Recargar', 'id="ir">Recargar']] },
+    { que: 'la recarga falle', respuesta: status('POST /api/recargas', 500) },
+    { que: 'el error del proveedor muestre otro mensaje', respuesta: cuerpo('POST /api/pagos', (c) => { c.mensaje = 'Error interno'; }) },
+    { que: 'el recaudo quede PAGADO sin respuesta del proveedor', pantalla: [["if (r.status !== 201) return aviso(mensaje", "resultado.querySelector('[data-testid=estado]').textContent = 'PAGADO'; if (r.status !== 201) return aviso(mensaje"]] },
+  ],
+  13: [
+    { que: 'se pueda pagar un recaudo pagado', pantalla: [["d.estado === 'PENDIENTE' ? '' : 'disabled'", "''"]] },
+    { que: 'el estado pagado aparezca como PENDIENTE', respuesta: cuerpo('GET /api/recaudos/:id', (c) => { c.estado = 'PENDIENTE'; }) },
+    { que: 'falte una recarga en Movimientos', respuesta: cuerpo('GET /api/transacciones', (c) => c.slice(1)) },
+  ],
+};
+
+// Versiones correctas, pero incómodas: las pruebas también deben pasar aquí.
+const variantes = {
+  12: [
+    { que: 'el servicio está más lento', reglas: { demora: 1500, demoraPago: 3500, demoraProveedor: 7000 } },
+  ],
+  13: [
+    { que: 'el servicio está más lento', reglas: { demora: 2000, demoraPago: 2000 } },
+  ],
 };
 
 function buscar(id) {
   const [tipo, n] = id.split(':');
+  if (tipo[0] === 'v') return variantes[tipo.slice(1)][Number(n)];
   if (tipo === 'proyecto') return proyecto.find((d) => d.id === n);
   return lecciones[tipo][Number(n)];
 }
-module.exports = { lecciones, proyecto, buscar, status, cuerpo };
+module.exports = { lecciones, variantes, proyecto, buscar, status, cuerpo };

@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { correr, raiz } = require('./correr.js');
-const { lecciones: defectos } = require('./defectos.js');
+const { lecciones: defectos, variantes } = require('./defectos.js');
 const { ayudas, ...lecciones } = require('./lecciones.js');
 
 const args = process.argv.slice(2);
@@ -35,6 +35,12 @@ async function comprobar(n) {
   if (L.revisarPruebas) fallas.push(...L.revisarPruebas(r.pruebas, dir, ayudas));
   if (L.revisarCodigo) fallas.push(...L.revisarCodigo(dir, ayudas));
   if (fallas.length) return fallas;
+
+  for (const [i, v] of (variantes[n] || []).entries()) {
+    const x = await correr(filtros, { defecto: `v${n}:${i}` });
+    const falla = x.pruebas.find((p) => p.estado !== 'passed');
+    if (x.error || falla) return [`Tus pruebas fallan cuando ${v.que}, y eso no es un defecto.${falla ? `\n«${falla.titulo}»:\n${falla.mensaje.split('\n').slice(0, 6).join('\n')}` : ''}`];
+  }
 
   // La prueba también debe fallar cuando el servicio está mal.
   const cola = (defectos[n] || []).map((d, i) => ({ ...d, i }));

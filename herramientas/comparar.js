@@ -10,7 +10,9 @@ require('../curso/contenido.js');
 const args = process.argv.slice(2);
 const conErrores = args.includes('errores');
 const pedidas = args.map(Number).filter(Boolean);
-const temporal = path.join(raiz, '.comparar');
+const temporal = path.join(raiz, '.comparar', String(process.pid));
+
+const texto = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 
 (async () => {
   const { navegador, nueva } = await abrir();
@@ -23,9 +25,10 @@ const temporal = path.join(raiz, '.comparar');
       cola.push({ id: ej.id, que: 'solución', ej, codigo: ej.solucion });
       if (conErrores) ej.malos.forEach((m) => cola.push({ id: ej.id, que: 'error: ' + m.razon, ej, codigo: m.codigo }));
     }
+    const pre = /data-info="correr[^"]*"><pre>([^]*?)<\/pre>/.exec(L.predice.html);
+    if (pre) cola.push({ id: `L${L.n}.predice`, que: 'error: predice', ej: { archivo: 'tests/predice.spec.js', archivos: [] }, codigo: texto(pre[1]) });
     const ejemplo = /data-info="ejemplo archivo=([^" ]+)[^"]*"><pre>([^]*?)<\/pre>/.exec(L.ejemplo);
     if (ejemplo && /spec\.js$/.test(ejemplo[1])) {
-      const texto = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
       const archivos = [...L.ejemplo.matchAll(/data-info="[^"]*archivo=([^" ]+)[^"]*"><pre>([^]*?)<\/pre>/g)].map((m) => ({ ruta: m[1], codigo: texto(m[2]) })).filter((a) => a.ruta !== ejemplo[1]);
       cola.push({ id: `L${L.n}.ejemplo`, que: 'ejemplo', ej: { archivo: ejemplo[1], archivos }, codigo: texto(ejemplo[2]) });
     }
@@ -33,7 +36,7 @@ const temporal = path.join(raiz, '.comparar');
   const total = cola.length; let mal = 0; let n = 0;
   await Promise.all(paginas.map(async (p) => {
     while (cola.length) {
-      const t = cola.shift(); const dir = path.join(temporal, 'c' + (++n));
+      const t = cola.shift(); if (t.codigo.includes('localhost:3123')) continue; const dir = path.join(temporal, 'c' + (++n));
       const archivos = { [t.ej.archivo]: t.codigo }; for (const a of t.ej.archivos) archivos[a.ruta] = a.codigo;
       if (t.ej.oculta) archivos['tests/comprobacion.spec.js'] = t.ej.oculta;
       for (const [r, c] of Object.entries(archivos)) { const f = path.join(dir, r); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, c); }
