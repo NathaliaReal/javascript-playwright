@@ -29,6 +29,9 @@ Está en **<https://nathaliareal.github.io/javascript-playwright/>**. Funciona e
 - **El servicio, la pantalla y Playwright son una simulación reducida**, y el curso lo indica. El Playwright real está en la carpeta [`practica`](practica).
 - Cada ejercicio prueba tu código contra un servicio correcto y contra versiones con errores. Pasar en verde no basta: también debe fallar cuando corresponde.
 - El avance se guarda solo en tu navegador. Puedes exportarlo, importarlo y reiniciarlo.
+- En **Certificado y reporte** descargas dos documentos, en PDF o como imagen. Se generan en tu navegador y no se envía nada a ningún servidor:
+  - **Reporte de avance:** disponible en cualquier momento.
+  - **Certificado de finalización:** al completar las 19 lecciones y detectar al menos 6 de los 8 defectos del proyecto final. Si falta algo, la página dice qué. Es una constancia de este curso, no una certificación oficial de Playwright.
 
 También puedes descargar el repositorio y abrir `index.html` con doble clic.
 
@@ -445,4 +448,4 @@ node herramientas/verificar-ejercicios.js
 
 **Creado por Nathalia Real · QA Tech Leader**
 
-Material educativo independiente. No está afiliado ni respaldado por el proyecto Playwright ni por ninguna otra marca. El corresponsal, sus datos y sus proveedores son inventados. El curso incluye [@babel/parser](curso/terceros/LICENSE-babel-parser.txt), con licencia MIT.
+Material educativo independiente. No está afiliado ni respaldado por el proyecto Playwright ni por ninguna otra marca. El corresponsal, sus datos y sus proveedores son inventados. El curso incluye [@babel/parser](curso/terceros/LICENSE-babel-parser.txt), con licencia MIT, y la letra [Inter](curso/terceros/LICENSE-inter.txt), con licencia OFL.

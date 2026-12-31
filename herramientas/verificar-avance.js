@@ -55,7 +55,7 @@ async function resolver(p, l, n) {
   const a = await abrir(); const p = await a.nueva();
   await p.locator('#importar').setInputFiles(ruta); await p.locator('#dialogo').getByRole('button', { name: 'Importar' }).click(); debe(await pct(p) === 99, `Con una pendiente marca ${await pct(p)} %`);
   await p.getByRole('link', { name: 'Continuar donde quedé' }).click(); await p.locator('main h1', { hasText: lecciones[18].titulo }).waitFor(); await resolver(p, lecciones[18], 'R');
-  debe(await pct(p) === 100, 'No llegó a 100 % al resolver todo'); debe(await p.locator('.aviso.hito').count() === 1, 'No salió la frase del 100 %');
+  debe(await pct(p) === 100, 'No llegó a 100 % al resolver todo'); debe(await p.locator('.aviso.hito').count() === 1 && /^100 %/.test(await p.locator('.aviso.hito').innerText()), 'No salió la frase del 100 %');
   await p.reload(); debe(await pct(p) === 100, 'El avance se perdió al recargar'); debe(await p.locator('#indice .est.terminada').count() >= 19, 'El índice no marca las lecciones terminadas');
   await irA(p, '#/', 'Primeros pasos'); const [d] = await Promise.all([p.waitForEvent('download'), p.locator('#exportar').click()]); const texto = fs.readFileSync(await d.path(), 'utf8'); debe(Object.keys(JSON.parse(texto).resueltos).length === total, 'La exportación está incompleta');
   await p.locator('#reiniciar').click(); await p.locator('#dialogo').getByRole('button', { name: 'Cancelar' }).click(); debe(await pct(p) === 100, 'Cancelar borró el avance');

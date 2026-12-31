@@ -60,3 +60,8 @@ legend code { white-space: normal; overflow-wrap: anywhere; }
 .est.terminada i { width: auto; height: auto; border: 0; background: none; box-shadow: none; }
 .est.terminada i::before, .est.terminada i::after { content: none; }
 .est.terminada i::before { content: '✓'; position: static; display: inline; width: auto; height: auto; border: 0; background: none; transform: none; color: var(--bien); font: 700 13px/1 system-ui, sans-serif; }
+#nombre-doc input { font: inherit; color: var(--texto); background: var(--ed); border: 1px solid var(--tenue); border-radius: 7px; padding: 10px 12px; display: block; width: 100%; max-width: 560px; margin-top: 6px; }
+.requisitos { list-style: none; padding: 0; }
+.requisitos > li { margin: 10px 0; }
+.vista canvas { display: block; width: 100%; height: auto; border: 1px solid var(--linea); }
+#reporte .vista canvas { max-width: 560px; }
