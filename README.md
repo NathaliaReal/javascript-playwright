@@ -448,4 +448,4 @@ node herramientas/verificar-ejercicios.js
 
 **Creado por Nathalia Real · QA Tech Leader**
 
-Material educativo independiente. No está afiliado ni respaldado por el proyecto Playwright ni por ninguna otra marca. El corresponsal, sus datos y sus proveedores son inventados. El curso incluye [@babel/parser](curso/terceros/LICENSE-babel-parser.txt), con licencia MIT, y la letra [Inter](curso/terceros/LICENSE-inter.txt), con licencia OFL.
+Material educativo independiente. No está afiliado ni respaldado por el proyecto Playwright ni por ninguna otra marca. El corresponsal, sus datos y sus proveedores son inventados. El curso incluye [@babel/parser](curso/terceros/LICENSE-babel-parser.txt), con licencia MIT, y las letras [Inter](curso/terceros/LICENSE-inter.txt), [Source Serif 4](curso/terceros/LICENSE-source-serif.txt) y [JetBrains Mono](curso/terceros/LICENSE-jetbrains-mono.txt), con licencia OFL.

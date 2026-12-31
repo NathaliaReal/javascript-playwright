@@ -7,7 +7,7 @@ window.Certificado = (function () {
   const fechaLarga = (f) => { const [a, m, d] = f.split('-').map(Number); return `${d} de ${MESES[m - 1]} de ${a}`; };
   const PARTES = [['P', 'Predice'], ['E1', 'Ejercicio 1'], ['E2', 'Ejercicio 2'], ['E3', 'Ejercicio 3'], ['E4', 'Ejercicio 4'], ['R', 'Revisa como líder']];
   const limpiarNombre = (t) => t.normalize('NFC').replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim();
-  function revisarNombre(t) { const n = limpiarNombre(t); if (!/\p{L}/u.test(n)) return { nombre: n, error: 'Escribe tu nombre para generar el documento.' }; if (n.length > 80) return { nombre: n, error: 'El nombre admite hasta 80 caracteres.' }; const f = Pdf.faltantes(n); return { nombre: n, error: f.length ? `La letra del documento no incluye: ${f.join(' ')}. Escríbelo con el alfabeto latino.` : '' }; }
+  function revisarNombre(t) { const n = limpiarNombre(t); if (!/\p{L}/u.test(n)) return { nombre: n, error: 'Escribe tu nombre para generar el documento.' }; if (n.length > 80) return { nombre: n, error: 'El nombre admite hasta 80 caracteres.' }; const f = [...new Set([...Pdf.faltantes(n), ...Pdf.faltantes(n, 'cursiva')])]; return { nombre: n, error: f.length ? `La letra del documento no incluye: ${f.join(' ')}. Escríbelo con el alfabeto latino.` : '' }; }
 
   function requisitos() {
     const pendientes = C.lecciones.map((l) => ({ n: l.n, titulo: l.titulo, faltan: PARTES.filter(([k]) => !P.e.resueltos[`L${l.n}.${k}`]).map(([, t]) => t) })).filter((l) => l.faltan.length);
@@ -15,25 +15,45 @@ window.Certificado = (function () {
   }
 
   // ---------- Certificado: carta horizontal ----------
+  const NOCHE = '#0b0a0d'; const BLANCO = '#ffffff'; const GRIS = '#b4b0bb'; const GRISES = '#8f8a98'; const ROSA = '#ff4fae'; const HILO = '#2b2630'; const VINO = '#2a0f1f';
   function paginasCertificado(nombre) {
     if (!requisitos().cumple) throw new Error('El certificado todavía no está habilitado.'); const r = revisarNombre(nombre); if (r.error) throw new Error(r.error);
-    const W = 792; const H = 612; const M = 54; const p = Pdf.pagina(W, H); const f = P.e.finalizado; const x = P.e.proyecto;
-    p.rect(0, 0, W, 12, TINTA).rect(0, 12, W, 4, ACENTO);
-    p.texto('CERTIFICADO DE FINALIZACIÓN', M, 58, { tam: 11, negrita: true, color: ACENTO }); p.texto(CURSO, M, 88, { tam: 23, negrita: true });
-    p.texto('Se otorga a', M, 124, { tam: 11, color: TENUE });
-    // El nombre se reduce hasta caber. Si es muy largo, usa dos renglones.
-    const ancho = W - M * 2; let tam = 36; let filas; while (tam > 20 && Pdf.medir(r.nombre, tam, true) > ancho) tam -= 1; filas = Pdf.renglones(r.nombre, ancho, tam, true); if (filas.length > 1) { tam = 20; while (tam > 9 && (filas = Pdf.renglones(r.nombre, ancho, tam, true)).length > 2) tam -= 1; }
-    filas.forEach((s, i) => p.texto(s, M, (filas.length > 1 ? 148 : 165) + i * (tam + 4), { tam, negrita: true })); p.rect(M, 188, ancho, 1.5, TINTA);
-    p.texto(`Completó las ${C.lecciones.length} lecciones del curso y detectó ${x.detectados} de ${x.total} defectos en el proyecto final.`, M, 212, { tam: 12 });
-    p.texto('TEMAS CUBIERTOS', M, 244, { tam: 9, negrita: true, color: TENUE });
-    const col = (ancho - 4 * 14) / 5; C.modulos.forEach((m, i) => {
-      const cx = M + i * (col + 14); let y = 262; p.rect(cx, y - 8, col, 2, ACENTO); y += 10; for (const s of Pdf.renglones(m.titulo, col, 10, true)) { p.texto(s, cx, y, { tam: 10, negrita: true }); y += 13; }
-      y = 302; for (const n of m.lecciones) { for (const s of Pdf.renglones(C.lecciones.find((l) => l.n === n).titulo, col, 8.5, false)) { p.texto(s, cx, y, { tam: 8.5, color: TENUE }); y += 11; } y += 4; }
-    });
-    p.texto(FRASE, M, 438, { tam: 12 });
-    p.rect(M, 458, ancho, 56, FONDO); const dato = (t, v, dx) => { p.texto(t, M + dx, 478, { tam: 8.5, color: TENUE }); p.texto(v, M + dx, 498, { tam: 13, negrita: true }); };
-    dato('Fecha de finalización', fechaLarga(f.fecha), 16); dato('Defectos detectados', `${x.detectados} de ${x.total}`, 270); dato('Código único', f.codigo, 460);
-    p.texto(AUTORIA, M, 548, { tam: 11, negrita: true }); p.texto(ACLARA, M, 566, { tam: 9, color: TENUE });
+    const W = 792; const H = 612; const X = W / 2; const p = Pdf.pagina(W, H); const f = P.e.finalizado; const x = P.e.proyecto; const centro = (s, y, op) => p.texto(s, X, y, { alinear: 'centro', ...op });
+    // Fondo: noche, dos resplandores y una trama de puntos que se apaga hacia los lados.
+    p.rect(0, 0, W, H, NOCHE).brillo(W, 0, 430, ['#4d1131', '#2a0f1f', '#150c14', NOCHE]).brillo(0, H, 400, ['#450f2c', '#260e1c', '#140b13', NOCHE]);
+    const mezcla = (t) => '#' + [[0x0b, 0x6a], [0x0a, 0x3a], [0x0d, 0x55]].map(([a, b]) => Math.round(a + (b - a) * t).toString(16).padStart(2, '0')).join('');
+    for (let dx = -16; dx <= 16; dx++) for (let dy = 0; dy < 9; dy++) { const t = 1 - Math.hypot(dx / 16, dy / 9); if (t > 0.08) p.circulo(X + dx * 14, 26 + dy * 14, 0.75, { relleno: mezcla(t * 0.6) }); }
+    // Dos ventanas del navegador asoman por los bordes, con un elemento localizado.
+    const ventana = (vx, vy, w, h, elegido) => {
+      p.caja(vx, vy, w, h, 9, { relleno: '#130a11', linea: '#4a1c35', grosor: 1 }).trazo([['M', vx, vy + 20], ['L', vx + w, vy + 20]], { linea: '#4a1c35' }); [0, 1, 2].forEach((i) => p.circulo(vx + 13 + i * 9, vy + 10, 2.2, { relleno: '#5e2243' }));
+      for (let i = 0; i < 5; i++) { const y = vy + 34 + i * 20; if (i === elegido) p.caja(vx + 12, y - 5, w - 24, 18, 3, { linea: '#a8226b', grosor: 1, guion: [3, 2.5] }); p.caja(vx + 18, y, (w - 36) * [0.9, 0.62, 0.78, 0.5, 0.7][i], 7, 3.5, { relleno: i === elegido ? '#6b1a47' : '#2f1524' }); }
+    };
+    // Marco y pestaña
+    p.caja(18, 18, W - 36, H - 36, 14, { linea: '#3a2230', grosor: 1 }).rect(X - 42, 16.5, 84, 3, ROSA);
+    ventana(-78, 226, 150, 142, 2); ventana(W - 74, 196, 150, 142, 1);
+    // Encabezado
+    centro('CURSO INTERACTIVO · AUTOMATIZACIÓN DE PRUEBAS', 58, { tam: 9.5, negrita: true, color: GRIS, aire: 0.9 }); centro('CERTIFICADO DE FINALIZACIÓN', 88, { tam: 16, letra: 'codigo', color: ROSA, aire: 1.5 }); centro('Se otorga a', 119, { tam: 11, color: GRIS });
+    // El nombre va dentro de un recuadro de localizador. Se reduce hasta caber; si es muy largo, usa dos renglones.
+    const ancho = 540; let tam = 44; let filas; while (tam > 24 && Pdf.medir(r.nombre, tam, 'cursiva') > ancho) tam -= 1; filas = Pdf.renglones(r.nombre, ancho, tam, 'cursiva'); if (filas.length > 1) { tam = 25; while (tam > 9 && (filas = Pdf.renglones(r.nombre, ancho, tam, 'cursiva')).length > 2) tam -= 1; }
+    const mitad = Math.max(130, Math.max(...filas.map((s) => Pdf.medir(s, tam, 'cursiva'))) / 2 + 26); const y1 = 136; const y2 = 206; p.caja(X - mitad, y1, mitad * 2, y2 - y1, 3, { relleno: '#1c0d17', linea: ROSA, grosor: 1.1, guion: [5, 3.5] });
+    for (const a of [X - mitad, X + mitad]) for (const b of [y1, y2]) p.rect(a - 3, b - 3, 6, 6, ROSA);
+    const paso = tam * 1.12; filas.forEach((s, i) => centro(s, 171 + tam * 0.27 + (i - (filas.length - 1) / 2) * paso, { tam, letra: 'cursiva', color: BLANCO }));
+    // Qué logró
+    centro('Completó satisfactoriamente el curso', 236, { tam: 12, color: GRIS }); centro(CURSO, 260, { tam: 18, negrita: true, color: BLANCO }); centro(`${C.lecciones.length} lecciones y un proyecto final con pruebas de API y de pantalla.`, 281, { tam: 12, color: GRIS });
+    // Los módulos, como los pasos de una prueba que pasó
+    const px = (i) => X + (i - (C.modulos.length - 1) / 2) * 118; const ly = 318; p.trazo([['M', px(0), ly], ['L', px(C.modulos.length - 1), ly]], { linea: '#8f1d5b', grosor: 1.4 });
+    C.modulos.forEach((m, i) => { p.circulo(px(i), ly, 10, { relleno: VINO, linea: ROSA, grosor: 1.3 }).trazo([['M', px(i) - 4, ly + 0.3], ['L', px(i) - 1.2, ly + 3.2], ['L', px(i) + 4.2, ly - 3.2]], { linea: BLANCO, grosor: 1.6, redondo: true }); Pdf.renglones(m.titulo, 102, 9.5, false).forEach((s, k) => p.texto(s, px(i), ly + 26 + k * 12, { tam: 9.5, color: '#d9d6de', alinear: 'centro' })); });
+    // Defectos detectados
+    p.caja(X - 158, 382, 316, 34, 10, { relleno: '#1f0e19', linea: '#8f1d5b' }).texto('DEFECTOS DETECTADOS', X - 142, 402.5, { tam: 9, letra: 'codigo', color: GRIS, aire: 0.4 });
+    for (let i = 0; i < x.total; i++) p.circulo(X + 3 + i * 11.5, 399, 3.6, i < x.detectados ? { relleno: ROSA } : { linea: '#7d4a65', grosor: 1 }); p.texto(`${x.detectados} de ${x.total}`, X + 143, 403.5, { tam: 13, negrita: true, color: BLANCO, alinear: 'der' });
+    centro(FRASE, 445, { tam: 13.5, letra: 'cursiva', color: '#f3b6d6' });
+    // Pie
+    p.rect(76, 468, W - 152, 0.75, HILO); const dato = (t, v, dx, op) => { p.texto(t, dx, 490, { tam: 8, letra: 'codigo', color: GRISES, aire: 0.8, alinear: 'centro' }); p.texto(v, dx, 511, { tam: 12, letra: 'codigo', color: BLANCO, alinear: 'centro', ...op }); };
+    dato('CREADO POR', 'Nathalia Real', 186, { letra: 'cursiva', tam: 16 }); p.texto('QA Tech Leader', 186, 526, { tam: 9.5, color: GRIS, alinear: 'centro' }); dato('FECHA', fechaLarga(f.fecha), 384); dato('IDENTIFICADOR', f.codigo, 566); for (const a of [283, 482]) p.rect(a, 480, 0.75, 48, HILO);
+    p.texto(ACLARA, X - 40, 560, { tam: 8.5, color: GRISES, alinear: 'centro' });
+    // Sello: una marca alrededor por cada lección
+    const sx = 700; const sy = 524; for (let i = 0; i < C.lecciones.length; i++) { const a = (i / C.lecciones.length) * Math.PI * 2 - Math.PI / 2; p.trazo([['M', sx + Math.cos(a) * 38, sy + Math.sin(a) * 38], ['L', sx + Math.cos(a) * 44, sy + Math.sin(a) * 44]], { linea: ROSA, grosor: 2, redondo: true }); }
+    p.brillo(sx, sy, 30, ['#ff5cb5', '#f22a93', '#d50a76', '#a00658']).circulo(sx, sy, 30, { linea: '#ff9fd2', grosor: 0.8 }).trazo([['M', sx - 12, sy + 1], ['L', sx - 3.5, sy + 9.5], ['L', sx + 13, sy - 9.5]], { linea: BLANCO, grosor: 4.4, redondo: true });
     return [p];
   }
 
