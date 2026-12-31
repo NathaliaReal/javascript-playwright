@@ -1,7 +1,7 @@
 leccion: 14
 titulo: Organizar y no depender
 minutos: 45
-objetivo: Agrupar pruebas, preparar datos una sola vez y lograr que cada una funcione sola.
+objetivo: Agrupar pruebas, escribir la preparación en un solo lugar y lograr que cada una funcione sola.
 sintaxis: test.describe, test.beforeEach, test.afterEach, etiquetas de grupo, test.skip con motivo
 practica: Suite de reversos y límite diario
 

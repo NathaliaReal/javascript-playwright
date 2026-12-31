@@ -1,0 +1,57 @@
+name: Pruebas
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  practica:
+    name: Práctica en ${{ matrix.sistema }}
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: practica
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      - run: npm install
+      - run: npx playwright install chromium
+      - run: npx playwright test
+      - run: npm run comprobar todo soluciones
+      - run: npm run proyecto soluciones
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: reporte-${{ matrix.sistema }}
+          path: practica/playwright-report/
+          retention-days: 7
+
+  curso:
+    name: Curso en el navegador
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      - run: npm ci
+        working-directory: practica
+      - run: npx playwright install --with-deps chromium
+        working-directory: practica
+      - run: node herramientas/construir.js --revisar
+      - run: node herramientas/verificar-ejercicios.js
+      - run: node herramientas/verificar-sintaxis.js
+      - run: node herramientas/verificar-avance.js
+      - run: node herramientas/verificar-proyecto.js

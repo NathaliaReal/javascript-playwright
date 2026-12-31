@@ -54,3 +54,9 @@ dialog{border:1px solid var(--linea);border-radius:12px;background:var(--fondo);
 @media (max-width:1000px){#abrir-indice{display:inline-flex}.cuerpo{display:block}.indice{position:fixed;left:0;top:64px;width:min(320px,88vw);z-index:15;transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s}.con-indice .indice{transform:none;visibility:visible}}
 @media (max-width:640px){body{font-size:16px}.marca{display:none}.cabecera{padding:8px 12px;gap:10px}main{padding:18px 16px 50px}.dos{grid-template-columns:1fr}.pantalla iframe{height:380px}.pasos{max-height:190px}.pieza dl{grid-template-columns:1fr;gap:2px}.pieza dd{margin-bottom:8px}.ejercicio{padding:2px 12px 12px}.editor,.lienzo textarea{font-size:.88rem}.pie{padding:20px 16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+fieldset { min-width: 0; }
+legend code { white-space: normal; overflow-wrap: anywhere; }
+.est.terminada i { width: auto; height: auto; border: 0; background: none; box-shadow: none; }
+.est.terminada i::before, .est.terminada i::after { content: none; }
+.est.terminada i::before { content: '✓'; position: static; display: inline; width: auto; height: auto; border: 0; background: none; transform: none; color: var(--bien); font: 700 13px/1 system-ui, sans-serif; }
