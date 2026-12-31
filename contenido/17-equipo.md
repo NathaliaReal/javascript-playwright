@@ -146,7 +146,7 @@ git push -u origin pruebas-reverso
 - pista: Crear una rama nueva necesita una opción de una letra.
 - pista: Nombra el archivo que quieres subir. El punto agrega todo, incluida la clave.
 - pista: `-c`, `tests/reverso.spec.js`, `-m` y `origin`.
-explica: `.env` debería estar además en `.gitignore`. Agregar por nombre es la primera barrera; `.gitignore`, la que funciona los viernes.
+explica: `.env` debería estar además en `.gitignore`. Agregar por nombre es la primera barrera; `.gitignore`, la que funciona cuando hay afán.
 
 ## Ejercicio 2 | corregir | Verde por decreto
 Este flujo nunca ha fallado, y ese es el síntoma. Tiene cuatro problemas:

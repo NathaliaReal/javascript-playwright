@@ -93,7 +93,7 @@ Si falta: Con `screenshot: 'off'` no hay foto, y queda la imaginación.
 
 ### La traza: `npx playwright show-trace`
 Qué es: Una grabación de toda la prueba: cada paso, cómo se veía la página antes y después, la red y la consola.
-Por qué va ahí: Permite ver el fallo de otro computador como si estuvieras ahí. Adiós a «en mi máquina funciona».
+Por qué va ahí: Permite ver el fallo de otro computador como si estuvieras ahí.
 Variantes: Se abre también desde el reporte. `--trace on` la graba aunque la prueba pase. Aquí está configurada con `retain-on-failure`.
 Si falta: La traza guarda lo que se escribió en pantalla y las respuestas. Con datos reales, trátala como información sensible.
 

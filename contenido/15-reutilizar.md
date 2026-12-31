@@ -92,7 +92,7 @@ Si falta: Sin `export`, `reiniciar is not a function`. Con la ruta mal escrita, 
 Qué es: Un molde que reúne los localizadores de una pantalla y las acciones que se hacen en ella.
 Por qué va ahí: Su nombre empieza con mayúscula, por convención. Las acciones de adentro se escriben sin `function`.
 Variantes: Para pasos de API o cálculos, una función simple alcanza. No todo merece una clase.
-Si falta: Los localizadores quedan repartidos en cada prueba, como los conocimientos del equipo antes de unas vacaciones.
+Si falta: Los localizadores quedan repartidos en cada prueba, y cada una con su propia versión.
 
 ### `constructor(page) { }`
 Qué es: Lo que corre al crear el objeto con `new`. Recibe la página y prepara los localizadores.
