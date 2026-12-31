@@ -1,0 +1,21 @@
+# Lección 17. Comprueba: npm run comprobar 17
+# En un repositorio propio, este archivo va en .github/workflows/pruebas.yml
+#
+# Complétalo para que:
+# 1. corra con cada solicitud de cambio (pull_request) hacia main;
+# 2. instale los paquetes exactos del proyecto;
+# 3. instale chromium con lo que necesita en Linux;
+# 4. ejecute todas las pruebas, con TOKEN_COMERCIO desde los secretos;
+# 5. guarde playwright-report/ durante 14 días, incluso si algo falla.
+name: Pruebas
+on:
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*

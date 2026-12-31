@@ -36,6 +36,12 @@ async function comprobar(n) {
   if (L.revisarCodigo) fallas.push(...L.revisarCodigo(dir, ayudas));
   if (fallas.length) return fallas;
 
+  if (L.independientes) {
+    for (const p of r.pruebas) {
+      const x = await correr([`${base}/${carpeta}/.*:${p.linea}`]);
+      if (x.error || !x.pruebas.length || x.pruebas.some((q) => q.estado !== 'passed')) return [`«${p.titulo}» falla cuando corre sola: depende de otra prueba.`];
+    }
+  }
   for (const [i, v] of (variantes[n] || []).entries()) {
     const x = await correr(filtros, { defecto: `v${n}:${i}` });
     const falla = x.pruebas.find((p) => p.estado !== 'passed');

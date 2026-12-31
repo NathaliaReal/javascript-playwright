@@ -80,12 +80,14 @@ window.Explicar = (function () {
     if (padre && t.type === 'ObjectProperty' && padre.padre.n.type === 'ObjectPattern') return Object.prototype.hasOwnProperty.call(P, v) ? P[v] : `Campo que se saca del objeto y queda disponible con ese nombre.`;
     if (t.type === 'ObjectProperty' && t.key === n) return Object.prototype.hasOwnProperty.call(P, v) && v !== 'status' ? P[v] : `Campo \`${v}\` del objeto.`;
     if (Object.prototype.hasOwnProperty.call(P, v)) return P[v];
-    if (/Member/.test(t.type || '') && t.property === n) { const g = padre.padre && padre.padre.n; return g && g.type === 'CallExpression' && g.callee === t ? `Función \`${v}\` del objeto que está antes del punto.` : `Campo \`${v}\` del objeto que está antes del punto.`; }
+    if (/Member/.test(t.type || '') && t.property === n) { const g = padre.padre && padre.padre.n; return g && g.type === 'CallExpression' && g.callee === t ? (t.object.type === 'ThisExpression' || /\bnew\b/.test(fuente) ? `Acción \`${v}\` del objeto, definida en su clase.` : `Función \`${v}\` del objeto que está antes del punto.`) : `Campo \`${v}\` del objeto que está antes del punto.`; }
     if (t.type === 'CallExpression' && t.callee === n) return `Llama a la función \`${v}\`, creada o importada en este código.`;
     return `Nombre \`${v}\`, creado en este mismo código.`;
   }
   // Devuelve las piezas del código con su explicación.
+  let fuente = '';
   function explicar(codigo) {
+    fuente = codigo;
     const nodos = arbol(codigo) || [];
     return Resaltar.piezas(codigo).map((p) => {
       if (p.t === 'esp') return p;

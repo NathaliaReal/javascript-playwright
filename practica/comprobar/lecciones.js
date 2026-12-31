@@ -72,5 +72,32 @@ module.exports = {
   11: { minimo: 2, revisarCodigo: prohibir([[/\.(first|last|nth)\(/, 'Quita las posiciones (first, last, nth): identifica cada elemento por su texto.']]) },
   12: { minimo: 2, revisarCodigo: prohibir([[/waitForTimeout/, 'Quita las pausas fijas (waitForTimeout).']]) },
   13: { minimo: 2, revisarCodigo: prohibir([[/waitForTimeout/, 'Quita las pausas fijas (waitForTimeout).'], [/\.catch\(/, 'Un .catch esconde el fallo.']]) },
+  14: {
+    minimo: 3,
+    independientes: true,
+    revisarPruebas(pruebas) {
+      if (!pruebas.every((p) => p.titulo.startsWith('Pagos › '))) return ['Las pruebas deben estar en un grupo llamado Pagos.'];
+      return pruebas.every((p) => p.etiquetas.includes('pagos') || p.etiquetas.includes('@pagos')) ? [] : ['El grupo debe tener la etiqueta @pagos.'];
+    },
+  },
+  15: { minimo: 2 },
+  16: { minimo: 2, revisarCodigo: prohibir([[/waitForTimeout/, 'La demora va dentro de page.route, no en la prueba.']]) },
+  17: {
+    revisar(dir) {
+      const y = leer(dir, 'pruebas.yml').replace(/^\s*#.*$/gm, '');
+      const fallas = [];
+      const exigir = (patron, mensaje) => { if (!patron.test(y)) fallas.push(mensaje); };
+      if (/\t/.test(y)) fallas.push('YAML no admite tabulaciones: usa espacios.');
+      exigir(/^on:\s*\n\s+pull_request:\s*\n\s+branches:\s*(\[\s*main\s*\]|\n\s+- main)/m, 'Falta correr con cada pull_request hacia main.');
+      exigir(/^ {6}- run: npm ci\s*$/m, 'Falta el paso npm ci, alineado con los demás.');
+      exigir(/^ {6}- run: npx playwright install --with-deps chromium\s*$/m, 'Falta instalar chromium con --with-deps.');
+      exigir(/^ {6}- run: npx playwright test\s*$/m, 'Falta ejecutar todas las pruebas, sin nada que esconda el resultado.');
+      exigir(/TOKEN_COMERCIO: \$\{\{ *secrets\.TOKEN_COMERCIO *\}\}/, 'TOKEN_COMERCIO debe venir de los secretos.');
+      exigir(/actions\/upload-artifact@/, 'Falta el paso que guarda el reporte.');
+      exigir(/^ {8}if: *(\$\{\{ *)?(!cancelled\(\)|always\(\))/m, 'El reporte debe guardarse aunque algo falle.');
+      exigir(/retention-days: 14\b/, 'El reporte se guarda 14 días.');
+      return fallas;
+    },
+  },
 };
 Object.assign(module.exports, { ayudas: { leer, sinComentarios } });

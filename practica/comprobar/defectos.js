@@ -73,6 +73,21 @@ const lecciones = {
     { que: 'el estado pagado aparezca como PENDIENTE', respuesta: cuerpo('GET /api/recaudos/:id', (c) => { c.estado = 'PENDIENTE'; }) },
     { que: 'falte una recarga en Movimientos', respuesta: cuerpo('GET /api/transacciones', (c) => c.slice(1)) },
   ],
+  14: [
+    { que: 'el pago falle', respuesta: status('POST /api/pagos', 500) },
+    { que: 'el recaudo siga PENDIENTE después de pagar', respuesta: cuerpo('GET /api/recaudos/:id', (c) => { c.estado = 'PENDIENTE'; }) },
+    { que: 'el reverso no devuelva el saldo', respuesta: cuerpo('POST /api/reversos', (c) => { c.saldoComercio = 5915000; }) },
+  ],
+  15: [
+    { que: 'el código usado se vuelva a aceptar', reglas: { unSoloUso: false } },
+    { que: 'el retiro falle', respuesta: status('POST /api/retiros', 500) },
+  ],
+  16: [
+    { que: 'la pantalla no muestre el error de Movimientos', pantalla: [["tabla.innerHTML = ''; return aviso(m, 'alert', limpio(r.cuerpo.mensaje));", "tabla.innerHTML = ''; return;"]] },
+    { que: 'no aparezca «Enviando recarga…»', pantalla: [['<p>Enviando recarga…</p>', '']] },
+    { que: 'el botón Recargar siga habilitado mientras se envía', pantalla: [['ir.disabled = true;', '']] },
+    { que: 'la pantalla envíe la recarga dos veces', pantalla: [["const r = await llamar('POST', '/api/recargas', { celular, valor });", "llamar('POST', '/api/recargas', { celular, valor }); const r = await llamar('POST', '/api/recargas', { celular, valor: valor }); if (r.status === 409) r.status = 201;"]] },
+  ],
 };
 
 // Versiones correctas, pero incómodas: las pruebas también deben pasar aquí.

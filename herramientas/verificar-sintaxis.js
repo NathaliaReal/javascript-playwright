@@ -37,7 +37,7 @@ let ejemplos = 0;
 for (const L of c.window.CONTENIDO.lecciones) {
   for (const campo of ['ejemplo', 'antes']) for (const m of (L[campo] || '').matchAll(/data-lenguaje="js" data-info="([^"]*)"><pre>([^]*?)<\/pre>/g)) {
     const codigo = texto(m[2]); revisar(L.n, 'ejemplo', codigo); ejemplos++;
-    const declarados = new Set([...codigo.matchAll(/(?:const|let|class|function)\s+(\w+)|(\w+)\s*(?:,|\}|\)\s*=>)/g)].map((x) => x[1] || x[2]));
+    const declarados = new Set([...codigo.matchAll(/(?:const|let|class|function)\s+(\w+)|(\w+)\s*(?:,|\}|\)\s*=>|\)\s*\{)/g)].map((x) => x[1] || x[2]));
     for (const p of c.window.Explicar.explicar(codigo)) {
       if (p.t === 'esp') continue;
       if (!p.e || p.e === 'Símbolo.' || (/creado en este mismo código/.test(p.e) && !declarados.has(p.v)) || /^Función `\w+` del objeto/.test(p.e)) fallas.push(`L${L.n} ejemplo: «${p.v}» no tiene explicación propia (${p.e})`);
