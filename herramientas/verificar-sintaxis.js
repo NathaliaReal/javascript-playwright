@@ -18,7 +18,7 @@ const DESDE = {
   LogicalExpression: 8,
   ForOfStatement: 9, IfStatement: 9,
   RegExpLiteral: 11,
-  FunctionDeclaration: 15, ReturnStatement: 8, ClassDeclaration: 15, NewExpression: 15, ThisExpression: 15, ExportNamedDeclaration: 15,
+  FunctionDeclaration: 15, ReturnStatement: 8, ClassDeclaration: 15, NewExpression: 15, TryStatement: 19, ThisExpression: 15, ExportNamedDeclaration: 15,
 };
 const texto = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 const fallas = [];

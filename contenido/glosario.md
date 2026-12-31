@@ -1,0 +1,64 @@
+- Acción :: Lo que la prueba hace sobre la pantalla: `click`, `fill`, `check`. Antes de actuar, Playwright espera a que el elemento esté listo.
+- Aserción :: Otro nombre para una verificación: lo que escribes con `expect`.
+- API :: La puerta por la que dos programas se hablan. En el curso, el servicio del corresponsal.
+- Artefacto :: Archivo que deja una ejecución: reporte, captura, video o traza.
+- Asíncrono :: Que no termina de inmediato. Por eso existe `await`.
+- `async` :: Marca una función que tiene esperas adentro.
+- `await` :: Espera a que termine la operación antes de seguir.
+- `baseURL` :: Dirección que Playwright antepone a las rutas que empiezan por `/`.
+- `beforeEach` :: Preparación que corre antes de cada prueba del grupo.
+- CI (integración continua) :: Una máquina que ejecuta las pruebas con cada cambio, sin que nadie se acuerde.
+- Clase :: Molde para crear objetos con los mismos datos y acciones.
+- Clave de idempotencia :: Identificador que se envía para que repetir una petición no repita la operación.
+- Codegen :: La grabadora de Playwright. Escribe código mientras usas la pantalla.
+- Commit :: Un punto guardado en la historia de Git, con mensaje.
+- Conciliación :: Comparar lo que se registró con el saldo real. La diferencia debería ser cero.
+- `const` y `let` :: Crean nombres para valores. `const` no se reasigna; `let` sí.
+- Criterio de aceptación :: Condición que la historia debe cumplir. Si no se puede verificar, es una intención.
+- Dependencia :: Paquete que tu proyecto necesita. Está en `package.json`.
+- `describe` :: Agrupa pruebas relacionadas.
+- Desestructuración :: Sacar campos de un objeto con llaves: `const { estado } = cuerpo;`.
+- Encabezado :: Dato que acompaña la petición, como `Authorization`.
+- Espera automática :: Playwright reintenta acciones y verificaciones de pantalla hasta que se cumplen o se acaba el tiempo.
+- Estado HTTP :: Código de la respuesta: 200, 404, 422.
+- Estricto (*strict mode*) :: Regla de Playwright: si un localizador encuentra varios elementos, la acción falla en vez de escoger por ti.
+- Etiqueta :: Marca como `@humo` para escoger qué pruebas correr.
+- Falsa alarma :: Prueba que falla sin que haya un defecto.
+- Falso verde :: Prueba que pasa aunque haya un defecto. La que más cuesta y menos ruido hace.
+- *Fixture* :: Lo que Playwright le entrega a la prueba: `page`, `request`.
+- *Flaky* :: Prueba inestable: a veces pasa y a veces falla, sin cambios en el código.
+- Función flecha :: Forma corta de escribir una función: `(x) => x.valor`.
+- `getByRole` :: Localizador que busca por el papel del elemento y su nombre visible.
+- Git :: Herramienta que guarda la historia de los cambios.
+- *Headed* y *headless* :: Con ventana del navegador visible o sin ella.
+- Humo :: Pocas pruebas rápidas que dicen si vale la pena seguir.
+- `import` y `export` :: Traer y compartir código entre archivos.
+- JSON :: Formato de datos con llaves, comillas dobles y comas.
+- Localizador :: Descripción de cómo encontrar un elemento. Se vuelve a buscar cada vez que se usa.
+- *Merge request* :: Propuesta para unir una rama. En otras plataformas, *pull request*.
+- *Mock* :: Respuesta inventada que reemplaza a la real.
+- Módulo :: Archivo de JavaScript que importa o exporta cosas.
+- `node_modules` :: Carpeta con los paquetes instalados. No se edita ni se sube.
+- Node.js :: Programa que ejecuta JavaScript fuera del navegador.
+- npm :: Instala paquetes y corre comandos del proyecto.
+- npx :: Ejecuta una herramienta instalada en el proyecto, como Playwright.
+- `null` y `undefined` :: Vacío a propósito y dato que nunca llegó. No son lo mismo.
+- Page Object :: Clase que reúne los localizadores y acciones de una pantalla.
+- Partición de equivalencia :: Grupo de datos que el sistema trata igual. Se prueba uno por grupo.
+- Proxy :: Intermediario entre tu computador e internet. En redes corporativas suele explicar descargas que fallan.
+- Rama :: Línea de trabajo separada de `main`.
+- Regresión :: Comprobar que lo que servía sigue sirviendo.
+- Reintento :: Volver a correr una prueba fallida. Ayuda a detectar inestabilidad, no la arregla.
+- Reverso :: Operación que anula otra y devuelve sus efectos.
+- `route` :: Intercepta las peticiones de la página.
+- Secreto :: Clave guardada fuera del código, en la plataforma o en el sistema.
+- Selector :: Texto que ubica elementos por su estructura, como `#pagar`. Un localizador es más que eso.
+- *Spread* :: Los tres puntos `...`, que copian el contenido de un objeto o una lista.
+- Tabla de decisión :: Técnica que combina condiciones y define el resultado de cada combinación.
+- *Timeout* :: Tiempo máximo de espera antes de declarar un fallo.
+- Traza (*trace*) :: Grabación detallada de una prueba: pasos, pantalla, red y consola.
+- Trazabilidad :: Vínculo entre criterio, caso, prueba y resultado.
+- Valor límite :: Dato en el borde de una regla, donde se decide si es `<` o `<=`.
+- Variable de entorno :: Valor que llega desde fuera del código, por ejemplo una clave.
+- *Worker* :: Proceso que ejecuta pruebas. Varios workers corren pruebas en paralelo.
+- YAML :: Formato de configuración donde los espacios indican la estructura.

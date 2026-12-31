@@ -88,6 +88,19 @@ const lecciones = {
     { que: 'el botón Recargar siga habilitado mientras se envía', pantalla: [['ir.disabled = true;', '']] },
     { que: 'la pantalla envíe la recarga dos veces', pantalla: [["const r = await llamar('POST', '/api/recargas', { celular, valor });", "llamar('POST', '/api/recargas', { celular, valor }); const r = await llamar('POST', '/api/recargas', { celular, valor: valor }); if (r.status === 409) r.status = 201;"]] },
   ],
+  18: [
+    { que: 'la comisión llegue en 0', respuesta: cuerpo('POST /api/pagos', (c) => { if (c.id) c.comision = 0; }) },
+    { que: 'el pago aprobado no descuente el saldo', respuesta: cuerpo('POST /api/pagos', (c) => { if (c.id) c.saldoComercio = 6000000; }) },
+    { que: 'se acepte un pago de $ 2.000.001', reglas: { maximoPago: 2000001 } },
+    { que: 'se pueda pagar un recaudo vencido', respuesta: status('POST /api/pagos', 201, (r) => r.cuerpo.codigo === 'RECAUDO_VENCIDO') },
+  ],
+  19: [
+    { que: 'el pago falle con 500', respuesta: status('POST /api/pagos', 500, (r) => r.status === 201) },
+    { que: 'la comisión llegue en 0', respuesta: cuerpo('POST /api/pagos', (c) => { if (c.id) c.comision = 0; }) },
+    { que: 'se pueda pagar dos veces el mismo recaudo', respuesta: status('POST /api/pagos', 201, (r) => r.cuerpo.codigo === 'RECAUDO_YA_PAGADO') },
+    { que: 'el segundo pago se rechace por otra razón', respuesta: cuerpo('POST /api/pagos', (c) => { if (c.codigo === 'RECAUDO_YA_PAGADO') c.codigo = 'ERROR'; }) },
+    { que: 'la pantalla no muestre la confirmación del pago', pantalla: [['<strong>Pago aprobado</strong>', '<strong>Listo</strong>']] },
+  ],
 };
 
 // Versiones correctas, pero incómodas: las pruebas también deben pasar aquí.
@@ -103,6 +116,7 @@ const variantes = {
 function buscar(id) {
   const [tipo, n] = id.split(':');
   if (tipo[0] === 'v') return variantes[tipo.slice(1)][Number(n)];
+  if (tipo === 'proyecto' && n === 'candidata') return { reglas: Object.assign({}, ...proyecto.map((d) => d.reglas)) };
   if (tipo === 'proyecto') return proyecto.find((d) => d.id === n);
   return lecciones[tipo][Number(n)];
 }

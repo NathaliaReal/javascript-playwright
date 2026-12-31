@@ -380,7 +380,7 @@ window.TRABAJADOR = function () {
       const etq = [].concat(det.tag || []); for (let g = grupo; g; g = g.padre) etq.push(...g.etiquetas);
       for (const t of etq) if (t[0] !== '@') { const e = new Error('Tag must start with "@" symbol, got "' + t + '" instead.'); e.donde = donde; throw e; }
       etq.push(...(completo.match(/@[\w-]+/g) || []));
-      pruebas.push({ titulo, completo, fn, grupo, modo: m, archivo: archivoActual, linea: donde ? donde.linea : 0, etiquetas: etq, accesorios });
+      pruebas.push({ titulo, completo, fn, grupo, modo: m, archivo: archivoActual, linea: donde ? donde.linea : 0, etiquetas: etq, anotaciones: [].concat(det.annotation || []), accesorios });
     };
     const T = agregar('');
     T.only = agregar('only'); T.fail = agregar('fail');
@@ -487,7 +487,7 @@ window.TRABAJADOR = function () {
     const deTodos = async (g, tipo, errores) => { for (const h of g.hooks[tipo]) { try { await h.fn({ request: crearRequest({ baseURL: 'http://localhost:3123', ...g.uso }) }, {}); } catch (e) { errores.push(serializar(e)); } } };
     for (const p of lista) {
       numeroPrueba = pruebas.indexOf(p) + 1;
-      const ficha2 = { titulo: p.completo, archivo: p.archivo, linea: p.linea, etiquetas: p.etiquetas, prueba: numeroPrueba, soloModo: p.modo === 'only' };
+      const ficha2 = { titulo: p.completo, archivo: p.archivo, linea: p.linea, etiquetas: p.etiquetas, anotaciones: p.anotaciones, prueba: numeroPrueba, soloModo: p.modo === 'only' };
       if (p.modo === 'skip') { resultados.push({ ...ficha2, estado: 'saltada', errores: [], verificaciones: 0 }); mandar({ t: 'resultado', r: resultados[resultados.length - 1] }); continue; }
       mandar({ t: 'comienza', r: ficha2 });
       const previos = []; const cadena = []; for (let g = p.grupo; g; g = g.padre) cadena.unshift(g);

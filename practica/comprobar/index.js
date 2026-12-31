@@ -21,7 +21,7 @@ async function comprobar(n) {
   const dir = path.join(raiz, base, carpeta || '');
   const fallas = [];
   if (!carpeta && !L.sinArchivos) return [`No encuentro la carpeta de la lección ${n} en ${base}.`];
-  if (L.revisar) fallas.push(...L.revisar(dir));
+  if (L.revisar) fallas.push(...await L.revisar(dir));
   if (fallas.length || (L.revisar && !L.pruebas && !L.minimo)) return fallas;
 
   const filtros = L.pruebas || [`${base}/${carpeta}/`];
@@ -32,7 +32,7 @@ async function comprobar(n) {
   for (const p of r.pruebas.filter((x) => x.estado !== 'passed')) fallas.push(`Falla «${p.titulo}» contra el servicio correcto:\n${p.mensaje.split('\n').slice(0, 8).join('\n')}`);
   if (fallas.length) return fallas;
   if (r.pruebas.length < (L.minimo || 1)) return [`Hay ${r.pruebas.length} pruebas y se esperan al menos ${L.minimo}.`];
-  if (L.revisarPruebas) fallas.push(...L.revisarPruebas(r.pruebas, dir, ayudas));
+  if (L.revisarPruebas) fallas.push(...await L.revisarPruebas(r.pruebas, dir, ayudas));
   if (L.revisarCodigo) fallas.push(...L.revisarCodigo(dir, ayudas));
   if (fallas.length) return fallas;
 

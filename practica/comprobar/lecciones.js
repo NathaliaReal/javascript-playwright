@@ -11,6 +11,9 @@ const sinComentarios = (t) => t.replace(/^\s*(\/\/|#).*$/gm, '');
 // Rechaza el código que contenga ciertas expresiones.
 const prohibir = (lista) => (dir) => lista.filter(([patron]) => patron.test(sinComentarios(leer(dir, 'ejercicio.spec.js')))).map(([, mensaje]) => mensaje);
 
+// Lee un archivo con export sin importar cómo esté configurado el proyecto.
+const leerModulo = (ruta) => import('data:text/javascript;charset=utf-8,' + encodeURIComponent(fs.readFileSync(ruta, 'utf8')));
+
 module.exports = {
   1: { minimo: 2 },
   2: {
@@ -99,5 +102,37 @@ module.exports = {
       return fallas;
     },
   },
+  18: {
+    minimo: 3,
+    async revisar(dir) {
+      const { casos } = await leerModulo(path.join(dir, 'casos.js'));
+      if (!Array.isArray(casos) || casos.length < 6) return ['casos.js debe exportar la lista casos con los seis casos.'];
+      const fallas = [];
+      const debe = { 'CP-01': true, 'CP-02': true, 'CP-03': false, 'CP-04': true, 'CP-05': false, 'CP-06': false };
+      for (const c of casos) {
+        if (typeof c.automatizar !== 'boolean') fallas.push(`${c.id}: decide si se automatiza, con true o false.`);
+        else if (c.id in debe && c.automatizar !== debe[c.id]) fallas.push(`${c.id}: vuelve a pensarlo. ${debe[c.id] ? 'El resultado es exacto, se repite y mueve dinero.' : 'Necesita juicio humano o la regla todavía cambia.'}`);
+        if (String(c.motivo || '').trim().length < 20) fallas.push(`${c.id}: explica el motivo en una frase.`);
+      }
+      return fallas;
+    },
+    async revisarPruebas(pruebas, dir) {
+      const { casos } = await leerModulo(path.join(dir, 'casos.js'));
+      const ids = new Set(pruebas.flatMap((p) => p.titulo.match(/CP-\d+/g) || ['']));
+      const fallas = casos.filter((c) => c.automatizar && !ids.has(c.id)).map((c) => `${c.id} está marcado para automatizar y no tiene prueba.`);
+      for (const id of ids) if (!casos.some((c) => c.automatizar && c.id === id)) fallas.push(id ? `La prueba de ${id} no corresponde a un caso marcado para automatizar.` : 'Hay una prueba sin id de caso en el título.');
+      return fallas;
+    },
+  },
+  19: {
+    minimo: 3,
+    independientes: true,
+    revisarCodigo: (dir) => [
+      [/waitForTimeout/, 'Hay una pausa fija.'],
+      [/\bcatch\b/, 'Hay un catch que esconde los fallos.'],
+      [/\bif\s*\(/, 'Hay un if que decide si se verifica o no.'],
+      [/Bearer (?!\$\{)/, 'Hay una clave escrita en el código.'],
+    ].filter(([patron]) => patron.test(sinComentarios(leer(dir, 'generada.spec.js')))).map(([, mensaje]) => mensaje),
+  },
 };
-Object.assign(module.exports, { ayudas: { leer, sinComentarios } });
+Object.assign(module.exports, { ayudas: { leer, sinComentarios, leerModulo } });
