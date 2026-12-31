@@ -54,5 +54,16 @@ module.exports = {
       return [];
     },
   },
+  5: { minimo: 3 },
+  6: { minimo: 2 },
+  7: {
+    minimo: 2,
+    revisarCodigo(dir, { leer, sinComentarios }) {
+      const codigo = sinComentarios(leer(dir, 'ejercicio.spec.js'));
+      return /process\.env\.TOKEN_COMERCIO/.test(codigo) ? [] : ['La clave debe leerse de process.env.TOKEN_COMERCIO.'];
+    },
+  },
+  8: { minimo: 2 },
+  9: { minimo: 6 },
 };
 Object.assign(module.exports, { ayudas: { leer, sinComentarios } });

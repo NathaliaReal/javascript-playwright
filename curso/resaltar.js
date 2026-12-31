@@ -5,14 +5,14 @@ window.Resaltar = (function () {
   function piezas(c) {
     const r = []; let i = 0; const pila = [];
     const pon = (t, f) => { r.push({ t, v: c.slice(i, f), i }); i = f; };
-    const plantilla = () => { let j = i; if (c[j] === '`') j++; while (j < c.length && c[j] !== '`' && !(c[j] === '$' && c[j + 1] === '{')) j += c[j] === '\\' ? 2 : 1; if (c[j] === '`') { pon('cad', j + 1); return; } pon('cad', Math.min(j, c.length)); if (c[i] === '$') { pon('punt', i + 2); pila.push('$'); } };
+    const plantilla = (abre) => { let j = i; if (abre) j++; while (j < c.length && c[j] !== '`' && !(c[j] === '$' && c[j + 1] === '{')) j += c[j] === '\\' ? 2 : 1; if (c[j] === '`') { pon('cad', j + 1); return; } pon('cad', Math.min(j, c.length)); if (c[i] === '$') { pon('punt', i + 2); pila.push('$'); } };
     while (i < c.length) {
       const x = c[i]; let m;
       if ((m = /^\s+/.exec(c.slice(i, i + 200)))) pon('esp', i + m[0].length);
       else if (c.startsWith('//', i)) { const f = c.indexOf('\n', i); pon('com', f < 0 ? c.length : f); }
       else if (c.startsWith('/*', i)) { const f = c.indexOf('*/', i); pon('com', f < 0 ? c.length : f + 2); }
       else if (x === "'" || x === '"') { let j = i + 1; while (j < c.length && c[j] !== x && c[j] !== '\n') j += c[j] === '\\' ? 2 : 1; pon('cad', Math.min(c.length, c[j] === x ? j + 1 : j)); }
-      else if (x === '`') plantilla();
+      else if (x === '`') plantilla(true);
       else if (/[0-9]/.test(x)) { m = /^[\d_.]+/.exec(c.slice(i, i + 60)); pon('num', i + m[0].length); }
       else if (/[A-Za-z_$áéíóúñÁÉÍÓÚÑ]/.test(x)) { m = /^[\w$áéíóúñÁÉÍÓÚÑ]+/.exec(c.slice(i, i + 200)); pon(CLAVES.has(m[0]) ? 'clave' : 'pal', i + m[0].length); }
       else if (x === '/' && regexPosible(r) && (m = /^\/(?:\\.|\[(?:\\.|[^\]\n])*\]|[^/\n\\])+\/[a-z]*/.exec(c.slice(i, i + 300)))) pon('reg', i + m[0].length);
